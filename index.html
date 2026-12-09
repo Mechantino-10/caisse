@@ -303,12 +303,17 @@ button:active,.btn:active{transform:scale(.97);transition:transform .08s}
 .gscroll .grid td,.gscroll .grid th{border-bottom:1px solid var(--gridLine)}
 .gscroll .grid tr.gr th{border-bottom:0}
 .gscroll .grid td.name,.gscroll .grid thead th:first-child{box-shadow:1px 0 0 var(--gridLine)}
+
+.profl{margin:-4px 0 12px;font-size:14px;font-weight:600;color:var(--mute)}.profl:empty{display:none}
+.chk{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;font-weight:500}
+.chk input{width:22px!important;height:22px;flex:none;margin:0;accent-color:#0a6fe8}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body data-tab="relances">
 <div id="banner" class="banner hide"></div>
 <header class="top wrap">
   <div class="topbar"><div class="brand"><img src="icon-couleur.png" alt="" width="30" height="30"><span class="eyebrow" id="today">…</span></div><div class="icons"><button class="ib hide" id="instBtn" aria-label="Installer sur l'ordinateur" title="Installer sur l'ordinateur"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button><button class="ib" id="modeBtn" aria-label="Mode sombre"></button><button class="ib" data-t="reglages" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div></div>
   <h1 id="title">Cahier de caisse</h1>
+  <div id="profL" class="profl"></div>
   <div class="sum">
     <div><span class="fig red" id="kLate">–</span><small>en retard</small></div>
     <div><span class="fig" id="kDue">–</span><small>impayés</small></div>
@@ -393,6 +398,9 @@ button:active,.btn:active{transform:scale(.97);transition:transform .08s}
   <h2>Réglages</h2>
   <form id="cForm" class="form">
     <label>Nom de l'école ou du cours<input id="cName"></label>
+    <label>Professeur<input id="cProf" autocomplete="name"></label>
+    <label>Numéro du professeur<input id="cProfTel" inputmode="tel"></label>
+    <label class="full chk"><input type="checkbox" id="cSign"> Signer chaque message WhatsApp avec le nom et le numéro du professeur</label>
     <label>Premier mois suivi<input id="cStart" type="month" required></label>
     <label>Jour d'échéance<input id="cDay" type="number" min="1" max="28" required></label>
     <label>Rappel combien de jours avant<input id="cBefore" type="number" min="0" max="20"></label>
@@ -405,7 +413,7 @@ button:active,.btn:active{transform:scale(.97);transition:transform .08s}
   <p class="sub">Un fichier qui contient tous les élèves, paiements, relances et l'emploi du temps. Il sert à garder une copie de sécurité, ou à passer vos données dans l'application du téléphone.</p>
   <div class="row" style="margin-bottom:24px"><button class="ghost" id="bkOut">Exporter la sauvegarde</button><label class="btn ghost" style="cursor:pointer">Importer une sauvegarde<input type="file" id="bkIn" accept=".json,application/json" hidden></label><span id="bkMsg" class="hint"></span></div>
   <h2 style="font-size:20px;margin-top:8px">Textes des messages</h2>
-  <p class="sub">Mots remplacés automatiquement : {nom} (élève), {parent}, {mois}, {nb}, {depuis}, {montant}, {mensualite}, {echeance}, et pour le reçu {date}, {mode}, {reste}. Les textes en bambara sont une proposition : relisez-les et corrigez-les à votre façon.</p>
+  <p class="sub">Mots remplacés automatiquement : {nom} (élève), {parent}, {mois}, {nb}, {depuis}, {montant}, {mensualite}, {echeance}, {prof}, {telprof}, et pour le reçu {date}, {mode}, {reste}. Les textes en bambara sont une proposition : relisez-les et corrigez-les à votre façon.</p>
   <form id="tForm" class="form">
     <label>Langue<select id="tLang"><option value="fr">Français</option><option value="bm">Bambara</option></select></label>
     <label>Destinataire<select id="tDest"><option value="eleve">Élève</option><option value="parent">Parent</option></select></label>
@@ -437,7 +445,7 @@ const TPL={
  "bm-parent":{soon:"I ni ce {parent}. Hakɛto, {nom} ka kalan {mois} kalo sara ({mensualite} FCFA) ka kan ka sara ka kɔn {echeance} ɲɛ. I ni ce.",
   late:"I ni ce {parent}. Hakɛto, {nom} ka kalan kalo {nb} sara ma kɛ fɔlɔ kabini {depuis}, o bɛɛ lajɛlen ye {montant} FCFA ye. An b'a delila aw ka o sara joona. Barika.",
   recu:"I ni ce {parent}. An ye {nom} ka kalan wari sɔrɔ : {montant} FCFA, {mois} kalo ta ({mode}, {date}). Min tora : {reste} FCFA. Barika !"}};
-const DEF={name:"",start:"2026-12",day:15,before:5,cc:"223",modes:["Espèces","Orange Money","Moov Money","Wave","Virement"],tpl:{},sessions:[]};
+const DEF={name:"",prof:"",profTel:"",sign:true,start:"2026-12",day:15,before:5,cc:"223",modes:["Espèces","Orange Money","Moov Money","Wave","Virement"],tpl:{},sessions:[]};
 let cfg={...DEF},students=[],db=null,dl=null,local=false,bMonth=null,seq=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -478,10 +486,13 @@ function fill(s,kind,ex={}){
   const st=stat(s),t=tplOf(s.lang,s.dest)[kind]||"";
   const k=ex.k||(kind==="late"?st.late[0]:st.soon?st.soon.k:curM);
   const map={nom:s.name,parent:s.parent||(s.lang==="fr"?"cher parent":""),mois:mLabel(k),nb:st.late.length,depuis:mLabel(st.late[0]||k),
-    montant:fmt(kind==="late"?st.lateAmt:ex.a??s.fee),mensualite:fmt(s.fee),echeance:dLabel(dueDate(k)),date:dFr(ex.d||todayKey),mode:ex.m||"",reste:fmt(Math.max(0,s.fee-amt(s,k)))};
+    montant:fmt(kind==="late"?st.lateAmt:ex.a??s.fee),mensualite:fmt(s.fee),echeance:dLabel(dueDate(k)),date:dFr(ex.d||todayKey),mode:ex.m||"",reste:fmt(Math.max(0,s.fee-amt(s,k))),prof:cfg.prof||"",telprof:telFr(cfg.profTel)};
   return t.replace(/\{(\w+)\}/g,(m,x)=>x in map?map[x]:m).replace(/ +([.,])/g,"$1").replace(/\( *,? */g,"(").replace(/ {2,}/g," ");
 }
-const waHref=(s,msg)=>{const p=phoneOf(s.phone);return p?`https://wa.me/${p}?text=${encodeURIComponent(msg)}`:""};
+const telFr=t=>{const d=String(t||"").replace(/\D/g,"").replace(/^223(?=\d{8}$)/,"");return d.length===8?d.replace(/(\d\d)(?=\d)/g,"$1 "):String(t||"").trim()};
+const signTxt=()=>cfg.prof&&cfg.sign!==false?`Prof. ${cfg.prof}${cfg.profTel?" · "+telFr(cfg.profTel):""}`:"";
+const signed=msg=>{const g=signTxt();return g&&!msg.includes(g)?msg+"\n\n"+g:msg};
+const waHref=(s,msg)=>{const p=phoneOf(s.phone);return p?`https://wa.me/${p}?text=${encodeURIComponent(signed(msg))}`:""};
 const WA=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.5-.3z"/></svg>`;
 const waBtn=(s,msg,kind,label)=>{const h=waHref(s,msg);return h?`<a class="btn wa" href="${esc(h)}" target="_blank" rel="noopener" data-send="${esc(s.id)}" data-kind="${kind}">${WA}${esc(label||"Envoyer sur WhatsApp")}</a>`:`<button class="danger" data-edit="${esc(s.id)}" data-focus="phone">Ajouter le numéro</button>`};
 const relToday=s=>s.relances.some(r=>r.d===todayKey&&(r.k==="late"||r.k==="soon"));
@@ -489,7 +500,7 @@ const relToday=s=>s.relances.some(r=>r.d===todayKey&&(r.k==="late"||r.k==="soon"
 /* ---------- affichage ---------- */
 function ini(n){const w=String(n||"?").trim().split(/\s+/);return((w[0]||"?")[0]+(w.length>1?w[w.length-1][0]:(w[0][1]||""))).toUpperCase()}
 function renderHead(){
-  $("title").textContent=cfg.name||"Cahier de caisse";
+  $("title").textContent=cfg.name||"Cahier de caisse";$("profL").textContent=cfg.prof?"Prof. "+cfg.prof+(cfg.profTel?" · "+telFr(cfg.profTel):""):"";
   $("today").textContent=JOURS[today.getDay()].replace(/^./,c=>c.toUpperCase())+" "+today.getDate()+" "+mLabel(curM);
   const sts=students.map(stat);
   $("kLate").textContent=sts.filter(x=>x.late.length).length;
@@ -739,7 +750,7 @@ function setCfg(raw){const c={...DEF,...raw};c.tpl={...(raw.tpl||{})};
 function warn(t){$("banner").textContent=t;$("banner").classList.remove("hide")}
 
 /* ---------- formulaires ---------- */
-function fillCfg(){$("cName").value=cfg.name||"";$("cStart").value=cfg.start;$("cDay").value=cfg.day;$("cBefore").value=cfg.before;$("cCc").value=cfg.cc;$("cModes").value=cfg.modes.join(", ");fillTpl()}
+function fillCfg(){$("cName").value=cfg.name||"";$("cProf").value=cfg.prof||"";$("cProfTel").value=cfg.profTel||"";$("cSign").checked=cfg.sign!==false;$("cStart").value=cfg.start;$("cDay").value=cfg.day;$("cBefore").value=cfg.before;$("cCc").value=cfg.cc;$("cModes").value=cfg.modes.join(", ");fillTpl()}
 function fillTpl(){const t=tplOf($("tLang").value,$("tDest").value);$("tSoon").value=t.soon;$("tLate").value=t.late;$("tRecu").value=t.recu}
 function resetForm(){$("sForm").reset();$("sId").value="";$("sStart").value=cfg.start;$("sSave").textContent="Ajouter l'élève";$("sCancel").classList.add("hide");$("sParentL").classList.add("hide")}
 function editStudent(s,focus){document.querySelector('[data-t="eleves"]').click();
@@ -790,7 +801,7 @@ $("sForm").addEventListener("submit",e=>{e.preventDefault();
   if(!id)s.no=Math.max(0,...students.map(x=>x.no||0))+1;
   putStudent(s);$("sMsg").textContent=(id?"Modifié : ":"Ajouté : ")+s.name;resetForm();setTimeout(()=>$("sMsg").textContent="",3000)});
 $("cForm").addEventListener("submit",e=>{e.preventDefault();
-  putCfg({...cfg,name:$("cName").value.trim(),start:$("cStart").value||DEF.start,day:Math.min(28,Math.max(1,Number($("cDay").value)||15)),before:Math.max(0,Number($("cBefore").value)||0),cc:$("cCc").value.replace(/\D/g,""),
+  putCfg({...cfg,name:$("cName").value.trim(),prof:$("cProf").value.trim(),profTel:$("cProfTel").value.trim(),sign:$("cSign").checked,start:$("cStart").value||DEF.start,day:Math.min(28,Math.max(1,Number($("cDay").value)||15)),before:Math.max(0,Number($("cBefore").value)||0),cc:$("cCc").value.replace(/\D/g,""),
     modes:$("cModes").value.split(",").map(x=>x.trim()).filter(Boolean)});
   $("cMsg").textContent="Enregistré";setTimeout(()=>$("cMsg").textContent="",2500)});
 $("tForm").addEventListener("submit",e=>{e.preventDefault();const key=$("tLang").value+"-"+$("tDest").value;
