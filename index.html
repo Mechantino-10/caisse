@@ -370,7 +370,7 @@ button:active,.btn:active{transform:scale(.97);transition:transform .08s}
 <section id="t-horaires" class="hide">
   <div class="sectionhead"><div><h2>Emploi du temps</h2><p class="sub" style="margin:0">Les cours de la semaine, par groupe ou par élève. Envoyez l'emploi du temps aux élèves, ou prévenez un groupe d'un changement.</p></div><button class="primary" id="addSess">+ Ajouter un cours</button></div>
   <select id="hGroup" hidden></select><div id="hChips" class="hchips" role="group" aria-label="Filtrer les cours"></div><div id="hStu" class="hchips hstu" hidden></div>
-  <div class="row" style="margin-bottom:16px"><button class="ghost" id="sendSched">Envoyer l'emploi du temps</button></div>
+  <div class="row" style="margin-bottom:16px"><button class="ghost" id="hAll">Voir toute la semaine</button><button class="ghost" id="sendSched">Envoyer l'emploi du temps</button></div>
   <div id="todayCard"></div>
   <div id="sched"></div>
 </section>
@@ -612,7 +612,7 @@ const inSess=(x,s)=>Array.isArray(x.who)&&x.who.length?x.who.includes(s.id):(!x.
 const attOf=x=>students.filter(s=>inSess(x,s));
 const sessOf=s=>sortS(cfg.sessions.filter(x=>inSess(x,s)));
 const forTxt=x=>Array.isArray(x.who)&&x.who.length?attOf(x).map(s=>String(s.name).split(/\s+/)[0]).join(", ")||"Élèves retirés":(x.group||"Tous les groupes");
-let hOpen=false,hGrp="";
+let hOpen=false,hGrp="",schedAll=false;
 function renderHChips(){const v=$("hGroup").value,gs=[...new Set(students.map(s=>s.group).filter(Boolean))].sort(),st=v.startsWith("s:")?students.find(x=>x.id===v.slice(2)):null;
   const c=(val,label,on)=>`<button type="button" class="chip hc${on?" on":""}" data-hv="${esc(val)}" aria-pressed="${on}">${label}</button>`;
   $("hChips").innerHTML=c("","Tous",!v)+gs.map(g=>c("g:"+g,esc(g),v==="g:"+g)).join("")+`<button type="button" class="chip hc${st?" on":""}" id="hStuBtn" aria-expanded="${hOpen}">${st?esc(st.name.split(" ")[0]):"Élève"} <span aria-hidden="true">${hOpen?"▴":"▾"}</span></button>`;
@@ -645,16 +645,19 @@ function renderSched(){
   if(!list.length){$("todayCard").innerHTML="";$("sched").innerHTML=`<div class="empty">Aucun cours pour l'instant.<br>Ajoutez le premier avec « + Ajouter un cours ».</div>`;return}
   const dow=today.getDay(),tod=list.filter(x=>x.day===dow);
   let nx=null;for(let k=0;k<8&&!nx;k++){const d=(dow+k)%7;nx=list.find(x=>x.day===d&&(k>0||(x.start||"")>=nowHM))||null;if(nx)nx={x:nx,k}}
-  $("todayCard").innerHTML=`<div class="todayc"><div class="hand">Aujourd'hui, ${esc(JOURS[dow])}</div>${tod.length?tod.map(x=>{const live=x.start<=nowHM&&(!x.end||x.end>nowHM),past=x.end&&x.end<=nowHM;
+  $("hAll").textContent=schedAll?"Voir seulement aujourd'hui":"Voir toute la semaine";
+  $("todayCard").innerHTML=!schedAll&&tod.length?"":`<div class="todayc"><div class="hand">Aujourd'hui, ${esc(JOURS[dow])}</div>${tod.length?tod.map(x=>{const live=x.start<=nowHM&&(!x.end||x.end>nowHM),past=x.end&&x.end<=nowHM;
       return `<div class="tl ${past?"past":""}"><b>${esc(x.start)}${x.end?"–"+esc(x.end):""}</b><span>${esc(tFor(x,today))} · ${esc(forTxt(x))}</span>${live?'<span class="mark ok">en cours</span>':past?'<span class="hint">terminé</span>':""}</div>`}).join(""):`<div class="tl"><span>Pas de cours aujourd'hui.</span></div>`}
     ${nx&&!(nx.k===0)?`<div class="hint">Prochain cours : <b style="color:var(--ink)">${esc(nx.k===1?"demain":JOURS[nx.x.day])} à ${esc(nx.x.start)}</b> — ${esc(curT(nx.x))} · ${esc(forTxt(nx.x))}</div>`:""}</div>`;
   const days=L=>ORDER.filter(d=>L.some(x=>x.day===d)).map(d=>`<div class="day"><div class="dname ${d===dow?"now":""}">${esc(Jc(d))}${d===dow?" · aujourd'hui":""}</div><div class="slots">${L.filter(x=>x.day===d).map(x=>{const n=attOf(x).length;
     return `<div class="slot"><div class="t">${esc(x.start)}<small>${x.end?"→ "+esc(x.end):""}</small></div>
      <div><h3>${esc(curT(x))}</h3>${x.title2?`<div class="meta">semaine suivante : <b style="color:var(--ink)">${esc(tFor(x,new Date(nextDate(x).getTime()+6048e5)))}</b></div>`:""}<div class="meta"><span class="tag">${esc(forTxt(x))}</span>${x.place?esc(x.place):""}${x.teacher?" · "+esc(x.teacher):""}</div><div class="meta">${n} élève${n>1?"s":""}</div></div>
      <div class="acts2"><button class="wa sm" data-notify="${esc(x.id)}">${WA}Prévenir</button><button class="ghost" data-sess="${esc(x.id)}" style="min-height:40px;font-size:14px">Modifier</button></div></div>`}).join("")}</div></div>`).join("");
-  const grps=[...new Set(list.map(x=>x.group||""))].sort((p,q)=>(p||"~").localeCompare(q||"~"));
-  $("sched").innerHTML=grps.length>1?grps.map(G=>{const L=list.filter(x=>(x.group||"")===G),n=new Set(L.flatMap(x=>attOf(x).map(s=>s.id))).size;
-    return `<section class="gsec"><div class="ghead"><h2>${esc(G||"Sans groupe")}</h2><span>${L.length} cours · ${n} élève${n>1?"s":""}</span></div>${days(L)}</section>`}).join(""):days(list);
+  const shown=schedAll?list:tod;
+  if(!shown.length){$("sched").innerHTML="";return}
+  const grps=[...new Set(shown.map(x=>x.group||""))].sort((p,q)=>(p||"~").localeCompare(q||"~"));
+  $("sched").innerHTML=grps.length>1?grps.map(G=>{const L=shown.filter(x=>(x.group||"")===G),n=new Set(L.flatMap(x=>attOf(x).map(s=>s.id))).size;
+    return `<section class="gsec"><div class="ghead"><h2>${esc(G||"Sans groupe")}</h2><span>${L.length} cours · ${n} élève${n>1?"s":""}</span></div>${days(L)}</section>`}).join(""):days(shown);
 }
 function sessBox(id){
   const x=cfg.sessions.find(y=>y.id===id)||{day:today.getDay(),start:"16:00",end:"18:00",group:$("hGroup").value.startsWith("g:")?$("hGroup").value.slice(2):"",who:$("hGroup").value.startsWith("s:")?[$("hGroup").value.slice(2)]:[],title:"",place:"",teacher:""};
@@ -764,6 +767,7 @@ function showTab(t){document.querySelectorAll("nav.tabs button").forEach(x=>x.se
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b)showTab(b.dataset.t)});
 $("hGroup").addEventListener("change",renderSched);
 $("addSess").addEventListener("click",()=>sessBox(null));
+$("hAll").addEventListener("click",()=>{schedAll=!schedAll;renderSched()});
 $("sendSched").addEventListener("click",()=>{const rec=hSel($("hGroup").value).filter(s=>phoneOf(s.phone)&&sessOf(s).length);
   if(!rec.length){warn(cfg.sessions.length?"Aucun élève avec un numéro dans ce groupe.":"Ajoutez d'abord des cours.");return}
   startSeq(rec,s=>schedText(s),"Emploi du temps")});
