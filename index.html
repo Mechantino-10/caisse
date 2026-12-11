@@ -435,11 +435,11 @@ const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","
 const MC=["janv","févr","mars","avr","mai","juin","juil","août","sept","oct","nov","déc"];
 const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 const TPL={
- "fr-eleve":{soon:"Bonjour {nom}, petit rappel : la mensualité de {mois} ({mensualite} FCFA) est à régler avant le {echeance}. Merci et bonne journée.",
-  late:"Bonjour {nom}, petit rappel pour les cours : {nb} mois non réglé(s) depuis {depuis}, soit {montant} FCFA. Merci de régulariser dès que possible. Cordialement.",
+ "fr-eleve":{soon:"Bonjour {nom}, petit rappel : la mensualité de {mois} ({mensualite} FCFA) est à régler avant le {echeance}. Le 15 marque la fin du mois de cours. Merci et bonne journée.",
+  late:"Bonjour {nom}, petit rappel pour les cours : {nb} mois non réglé(s) depuis {depuis}, soit {montant} FCFA. Pour rappel, le mois de cours se termine le 15. Merci de régulariser dès que possible. Cordialement.",
   recu:"Bonjour {nom}, nous avons bien reçu votre paiement de {montant} FCFA pour {mois} ({mode}, le {date}). Reste à payer pour ce mois : {reste} FCFA. Merci !"},
- "fr-parent":{soon:"Bonjour {parent}, petit rappel : la mensualité de {mois} pour les cours de {nom} ({mensualite} FCFA) est à régler avant le {echeance}. Merci et bonne journée.",
-  late:"Bonjour {parent}, petit rappel pour les cours de {nom} : {nb} mois non réglé(s) depuis {depuis}, soit {montant} FCFA. Merci de régulariser dès que possible. Cordialement.",
+ "fr-parent":{soon:"Bonjour {parent}, petit rappel : la mensualité de {mois} pour les cours de {nom} ({mensualite} FCFA) est à régler avant le {echeance}. Le 15 marque la fin du mois de cours. Merci et bonne journée.",
+  late:"Bonjour {parent}, petit rappel pour les cours de {nom} : {nb} mois non réglé(s) depuis {depuis}, soit {montant} FCFA. Pour rappel, le mois de cours se termine le 15. Merci de régulariser dès que possible. Cordialement.",
   recu:"Bonjour {parent}, nous avons bien reçu le paiement de {montant} FCFA pour les cours de {nom} ({mois}, {mode}, le {date}). Reste à payer pour ce mois : {reste} FCFA. Merci !"},
  "bm-eleve":{soon:"I ni ce {nom}. Hakɛto, {mois} kalo sara ({mensualite} FCFA) ka kan ka sara ka kɔn {echeance} ɲɛ. I ni ce.",
   late:"I ni ce {nom}. Hakɛto, kalo {nb} sara ma kɛ fɔlɔ kabini {depuis}, o bɛɛ lajɛlen ye {montant} FCFA ye. An b'a delila i ka o sara joona. Barika.",
@@ -464,7 +464,8 @@ const dLabel=d=>d.getDate()+" "+MOIS[d.getMonth()];
 const dFr=s=>s?s.split("-").reverse().join("/"):"";
 const months=()=>Array.from({length:12},(_,i)=>addM(cfg.start,i));
 const phoneOf=p=>{let d=String(p||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d&&d.length<=9&&cfg.cc)d=String(cfg.cc).replace(/\D/g,"")+d.replace(/^0/,"");return d.length>=8?d:""};
-const tplOf=(lang,dest)=>({...TPL[lang+"-"+dest],...((cfg.tpl||{})[lang+"-"+dest]||{})});
+const OLD_TPL=new Set(["Bonjour {nom}, petit rappel : la mensualité de {mois} ({mensualite} FCFA) est à régler avant le {echeance}. Merci et bonne journée.", "Bonjour {nom}, petit rappel pour les cours : {nb} mois non réglé(s) depuis {depuis}, soit {montant} FCFA. Merci de régulariser dès que possible. Cordialement.", "Bonjour {parent}, petit rappel : la mensualité de {mois} pour les cours de {nom} ({mensualite} FCFA) est à régler avant le {echeance}. Merci et bonne journée.", "Bonjour {parent}, petit rappel pour les cours de {nom} : {nb} mois non réglé(s) depuis {depuis}, soit {montant} FCFA. Merci de régulariser dès que possible. Cordialement."]);
+const tplOf=(lang,dest)=>{const d=TPL[lang+"-"+dest],c=(cfg.tpl||{})[lang+"-"+dest]||{},o={...d};for(const k in c)if(c[k]&&!OLD_TPL.has(c[k]))o[k]=c[k];return o};
 
 /* ---------- calculs ---------- */
 function norm(s){const pays={};for(const[k,v]of Object.entries(s.pays||{}))if(Array.isArray(v)&&v.length)pays[k]=v;
