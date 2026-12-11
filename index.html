@@ -384,7 +384,7 @@ button:active,.btn:active{transform:scale(.97);transition:transform .08s}
     <label>Nom de l'élève<input id="sName" required autocomplete="off"></label>
     <label>Groupe<input id="sGroup" list="groups" autocomplete="off"></label>
     <label>Mensualité (FCFA)<input id="sFee" type="number" min="0" step="1" required inputmode="numeric"></label>
-    <label>Début des cours<input id="sStart" type="month" required></label>
+    <label>Premier mois de cours<input id="sStart" type="month" required><small class="hint" style="font-weight:400">Payé le 15 du mois suivant</small></label>
     <label>N° WhatsApp<input id="sPhone" type="tel" placeholder="ex. 76 12 34 56" inputmode="tel"></label>
     <label>Les messages vont à<select id="sDest"><option value="eleve">l'élève</option><option value="parent">un parent</option><option value="both">l'élève et un parent</option></select></label>
     <label id="sParentL">Nom du parent<input id="sParent" autocomplete="off" placeholder="ex. M. Diarra"></label>
@@ -415,7 +415,7 @@ button:active,.btn:active{transform:scale(.97);transition:transform .08s}
   <p class="sub">Un fichier qui contient tous les élèves, paiements, relances et l'emploi du temps. Il sert à garder une copie de sécurité, ou à passer vos données dans l'application du téléphone.</p>
   <div class="row" style="margin-bottom:24px"><button class="ghost" id="bkOut">Exporter la sauvegarde</button><label class="btn ghost" style="cursor:pointer">Importer une sauvegarde<input type="file" id="bkIn" accept=".json,application/json" hidden></label><span id="bkMsg" class="hint"></span></div>
   <h2 style="font-size:20px;margin-top:8px">Textes des messages</h2>
-  <p class="sub">Mots remplacés automatiquement : {nom} (élève), {parent}, {mois}, {nb}, {depuis}, {montant}, {mensualite}, {echeance}, {prof}, {telprof}, et pour le reçu {date}, {mode}, {reste}. Les textes en bambara sont une proposition : relisez-les et corrigez-les à votre façon.</p>
+  <p class="sub">Mots remplacés automatiquement : {nom} (élève), {parent}, {mois}, {nb}, {depuis}, {periode}, {montant}, {mensualite}, {echeance}, {prof}, {telprof}, et pour le reçu {date}, {mode}, {reste}. Les textes en bambara sont une proposition : relisez-les et corrigez-les à votre façon.</p>
   <form id="tForm" class="form">
     <label>Langue<select id="tLang"><option value="fr">Français</option><option value="bm">Bambara</option></select></label>
     <label>Destinataire<select id="tDest"><option value="eleve">Élève</option><option value="parent">Parent</option></select></label>
@@ -435,12 +435,12 @@ const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","
 const MC=["janv","févr","mars","avr","mai","juin","juil","août","sept","oct","nov","déc"];
 const JOURS=["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
 const TPL={
- "fr-eleve":{soon:"Bonjour {nom}, petit rappel : la mensualité de {mois} ({mensualite} FCFA) est à régler avant le {echeance}. Le 15 marque la fin du mois de cours. Merci et bonne journée.",
-  late:"Bonjour {nom}, petit rappel pour les cours : {nb} mois non réglé(s) depuis {depuis}, soit {montant} FCFA. Pour rappel, le mois de cours se termine le 15. Merci de régulariser dès que possible. Cordialement.",
-  recu:"Bonjour {nom}, nous avons bien reçu votre paiement de {montant} FCFA pour {mois} ({mode}, le {date}). Reste à payer pour ce mois : {reste} FCFA. Merci !"},
- "fr-parent":{soon:"Bonjour {parent}, petit rappel : la mensualité de {mois} pour les cours de {nom} ({mensualite} FCFA) est à régler avant le {echeance}. Le 15 marque la fin du mois de cours. Merci et bonne journée.",
-  late:"Bonjour {parent}, petit rappel pour les cours de {nom} : {nb} mois non réglé(s) depuis {depuis}, soit {montant} FCFA. Pour rappel, le mois de cours se termine le 15. Merci de régulariser dès que possible. Cordialement.",
-  recu:"Bonjour {parent}, nous avons bien reçu le paiement de {montant} FCFA pour les cours de {nom} ({mois}, {mode}, le {date}). Reste à payer pour ce mois : {reste} FCFA. Merci !"},
+ "fr-eleve":{soon:"Bonjour {nom}, petit rappel : la mensualité de {mois} (cours {periode}), soit {mensualite} FCFA, est à régler le {echeance}. Merci et bonne journée.",
+  late:"Bonjour {nom}, petit rappel pour les cours : {nb} mois non réglé(s) depuis {depuis}, soit {montant} FCFA. Merci de régulariser dès que possible. Cordialement.",
+  recu:"Bonjour {nom}, nous avons bien reçu votre paiement de {montant} FCFA pour la mensualité de {mois} (cours {periode}), payé par {mode} le {date}. Reste à payer pour ce mois : {reste} FCFA. Merci !"},
+ "fr-parent":{soon:"Bonjour {parent}, petit rappel : la mensualité de {mois} pour les cours de {nom} (cours {periode}), soit {mensualite} FCFA, est à régler le {echeance}. Merci et bonne journée.",
+  late:"Bonjour {parent}, petit rappel pour les cours de {nom} : {nb} mois non réglé(s) depuis {depuis}, soit {montant} FCFA. Merci de régulariser dès que possible. Cordialement.",
+  recu:"Bonjour {parent}, nous avons bien reçu le paiement de {montant} FCFA pour la mensualité de {mois} de {nom} (cours {periode}), payé par {mode} le {date}. Reste à payer pour ce mois : {reste} FCFA. Merci !"},
  "bm-eleve":{soon:"I ni ce {nom}. Hakɛto, {mois} kalo sara ({mensualite} FCFA) ka kan ka sara ka kɔn {echeance} ɲɛ. I ni ce.",
   late:"I ni ce {nom}. Hakɛto, kalo {nb} sara ma kɛ fɔlɔ kabini {depuis}, o bɛɛ lajɛlen ye {montant} FCFA ye. An b'a delila i ka o sara joona. Barika.",
   recu:"I ni ce {nom}. An ye i ka wari sɔrɔ : {montant} FCFA, {mois} kalo ta ({mode}, {date}). Min tora : {reste} FCFA. Barika !"},
@@ -459,12 +459,17 @@ const fmt=n=>Math.round(n).toLocaleString("fr-FR").replace(/ | /g," ");
 const addM=(k,i)=>{const[y,m]=k.split("-").map(Number);const d=new Date(y,m-1+i,1);return`${d.getFullYear()}-${pad(d.getMonth()+1)}`};
 const mLabel=k=>{const[y,m]=k.split("-").map(Number);return MOIS[m-1]+" "+y};
 const mShort=k=>{const[y,m]=k.split("-").map(Number);return MC[m-1]+" "+String(y).slice(2)};
+/* paiement en fin de mois : la case « k » (payée le 15 du mois k) couvre les cours du 15 du mois précédent au 15 du mois k */
+const pK=k=>addM(k,-1);
+const pLabel=k=>mLabel(pK(k));
+const pRange=k=>{const a=Number(pK(k).slice(5))-1,b=Number(k.slice(5))-1,d=cfg.day||15;return `du ${d} ${MOIS[a]} au ${d} ${MOIS[b]}`};
+const pShort=k=>MC[Number(pK(k).slice(5))-1]+" → "+MC[Number(k.slice(5))-1];
 const dueDate=k=>{const[y,m]=k.split("-").map(Number);return new Date(y,m-1,cfg.day)};
 const dLabel=d=>d.getDate()+" "+MOIS[d.getMonth()];
 const dFr=s=>s?s.split("-").reverse().join("/"):"";
 const months=()=>Array.from({length:12},(_,i)=>addM(cfg.start,i));
 const phoneOf=p=>{let d=String(p||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d&&d.length<=9&&cfg.cc)d=String(cfg.cc).replace(/\D/g,"")+d.replace(/^0/,"");return d.length>=8?d:""};
-const OLD_TPL=new Set(["Bonjour {nom}, petit rappel : la mensualité de {mois} ({mensualite} FCFA) est à régler avant le {echeance}. Merci et bonne journée.", "Bonjour {nom}, petit rappel pour les cours : {nb} mois non réglé(s) depuis {depuis}, soit {montant} FCFA. Merci de régulariser dès que possible. Cordialement.", "Bonjour {parent}, petit rappel : la mensualité de {mois} pour les cours de {nom} ({mensualite} FCFA) est à régler avant le {echeance}. Merci et bonne journée.", "Bonjour {parent}, petit rappel pour les cours de {nom} : {nb} mois non réglé(s) depuis {depuis}, soit {montant} FCFA. Merci de régulariser dès que possible. Cordialement."]);
+const OLD_TPL=new Set(["Bonjour {nom}, petit rappel : la mensualité de {mois} ({mensualite} FCFA) est à régler avant le {echeance}. Merci et bonne journée.", "Bonjour {nom}, petit rappel pour les cours : {nb} mois non réglé(s) depuis {depuis}, soit {montant} FCFA. Merci de régulariser dès que possible. Cordialement.", "Bonjour {parent}, petit rappel : la mensualité de {mois} pour les cours de {nom} ({mensualite} FCFA) est à régler avant le {echeance}. Merci et bonne journée.", "Bonjour {parent}, petit rappel pour les cours de {nom} : {nb} mois non réglé(s) depuis {depuis}, soit {montant} FCFA. Merci de régulariser dès que possible. Cordialement.", "Bonjour {nom}, petit rappel : la mensualité de {mois} ({mensualite} FCFA) est à régler avant le {echeance}. Le 15 marque la fin du mois de cours. Merci et bonne journée.", "Bonjour {nom}, petit rappel pour les cours : {nb} mois non réglé(s) depuis {depuis}, soit {montant} FCFA. Pour rappel, le mois de cours se termine le 15. Merci de régulariser dès que possible. Cordialement.", "Bonjour {nom}, nous avons bien reçu votre paiement de {montant} FCFA pour {mois} ({mode}, le {date}). Reste à payer pour ce mois : {reste} FCFA. Merci !", "Bonjour {parent}, petit rappel : la mensualité de {mois} pour les cours de {nom} ({mensualite} FCFA) est à régler avant le {echeance}. Le 15 marque la fin du mois de cours. Merci et bonne journée.", "Bonjour {parent}, petit rappel pour les cours de {nom} : {nb} mois non réglé(s) depuis {depuis}, soit {montant} FCFA. Pour rappel, le mois de cours se termine le 15. Merci de régulariser dès que possible. Cordialement.", "Bonjour {parent}, nous avons bien reçu le paiement de {montant} FCFA pour les cours de {nom} ({mois}, {mode}, le {date}). Reste à payer pour ce mois : {reste} FCFA. Merci !"]);
 const tplOf=(lang,dest)=>{const d=TPL[lang+"-"+dest],c=(cfg.tpl||{})[lang+"-"+dest]||{},o={...d};for(const k in c)if(c[k]&&!OLD_TPL.has(c[k]))o[k]=c[k];return o};
 
 /* ---------- calculs ---------- */
@@ -488,7 +493,7 @@ function stat(s){
 function fill(s,kind,ex={}){
   const st=stat(s),t=tplOf(s.lang,ex.dest||(s.dest==="both"?"eleve":s.dest))[kind]||"";
   const k=ex.k||(kind==="late"?st.late[0]:st.soon?st.soon.k:curM);
-  const map={nom:s.name,parent:s.parent||(s.lang==="fr"?"cher parent":""),mois:mLabel(k),nb:st.late.length,depuis:mLabel(st.late[0]||k),
+  const map={nom:s.name,parent:s.parent||(s.lang==="fr"?"cher parent":""),mois:pLabel(k),periode:pRange(k),nb:st.late.length,depuis:pLabel(st.late[0]||k),
     montant:fmt(kind==="late"?st.lateAmt:ex.a??s.fee),mensualite:fmt(s.fee),echeance:dLabel(dueDate(k)),date:dFr(ex.d||todayKey),mode:ex.m||"",reste:fmt(Math.max(0,s.fee-amt(s,k))),prof:cfg.prof||"",telprof:telFr(cfg.profTel)};
   return t.replace(/\{(\w+)\}/g,(m,x)=>x in map?map[x]:m).replace(/ +([.,])/g,"$1").replace(/\( *,? */g,"(").replace(/ {2,}/g," ");
 }
@@ -516,7 +521,7 @@ function renderHead(){
   const days=Math.round((dueDate(nk)-today)/864e5);
   $("kNext").textContent=days===0?"Aujourd'hui":"J-"+days;$("kNextL").textContent="échéance du "+dLabel(dueDate(nk));
   const act=students.filter(s=>activeIn(s,curM)),exp=act.reduce((a,s)=>a+s.fee,0),got=students.reduce((a,s)=>a+amt(s,curM),0);
-  $("kMonthL").textContent="Encaissé en "+MOIS[today.getMonth()];$("kMonth").textContent=fmt(got)+" / "+fmt(exp)+" F";
+  $("kMonthL").textContent="Mensualité de "+MOIS[Number(pK(curM).slice(5))-1]+" (le "+dLabel(dueDate(curM))+")";$("kMonth").textContent=fmt(got)+" / "+fmt(exp)+" F";
   $("kBar").style.width=(exp?Math.min(100,got/exp*100):0).toFixed(1)+"%";
 }
 function queueItems(){
@@ -552,13 +557,13 @@ function renderGrid(){
   $("gAll").textContent=gridAll?"Voir moins de mois":"Voir toute l'année";$("gAll").hidden=all.length===ms.length&&!gridAll;
   if(!students.length){$("grid").innerHTML=`<tr><td><div class="empty">Aucun élève.</div></td></tr>`;return}
   const groups=[...new Set(students.map(s=>s.group||""))];
-  let h=`<thead><tr><th>Élève</th>${ms.map(k=>`<th title="échéance le ${esc(dLabel(dueDate(k)))}">${esc(mShort(k))}</th>`).join("")}<th class="num">Reste dû</th></tr></thead><tbody>`;
+  let h=`<thead><tr><th>Élève</th>${ms.map(k=>`<th title="${esc(pLabel(k)+" : cours "+pRange(k)+", à payer le "+dLabel(dueDate(k)))}">${esc(pShort(k))}</th>`).join("")}<th class="num">Reste dû</th></tr></thead><tbody>`;
   for(const g of groups){
     if(groups.length>1)h+=`<tr class="gr"><th colspan="${ms.length+2}"><span>${esc(g||"Sans groupe")}</span></th></tr>`;
     for(const s of students.filter(x=>(x.group||"")===g)){const st=stat(s);
       h+=`<tr><td class="name"><span class="nm">${esc(s.name)}<button class="wa ic" data-msg="${esc(s.id)}" aria-label="Écrire à ${esc(s.name)} sur WhatsApp">${WA}</button></span></td>${ms.map(k=>{const a=amt(s,k),full=isFull(s,k),na=!activeIn(s,k),late=!na&&!full&&dueDate(k)<=today;
         const cls=full?"paid":a>0?"part":late?"late":na?"na":"",txt=full?"✓":a>0?(a>=1000?Math.round(a/1000)+"k":fmt(a)):late?"!":"";
-        return `<td><button class="cell ${cls}" data-pay="${esc(s.id)}" data-k="${k}" aria-label="${esc(s.name+", "+mLabel(k)+", "+(full?"payé":a>0?"payé "+fmt(a)+" FCFA":"non payé"))}">${esc(txt)}</button></td>`}).join("")}
+        return `<td><button class="cell ${cls}" data-pay="${esc(s.id)}" data-k="${k}" aria-label="${esc(s.name+", "+pLabel(k)+", "+(full?"payé":a>0?"payé "+fmt(a)+" FCFA":"non payé"))}">${esc(txt)}</button></td>`}).join("")}
         <td class="num">${st.reste<0?`<span class="mark ok" style="margin:0">avance ${fmt(-st.reste)} F</span>`:st.reste>0?`<b style="color:var(--coral)">${fmt(st.reste)} F</b>`:`<span class="mark ok" style="margin:0">à jour</span>`}</td></tr>`}
   }
   $("grid").innerHTML=h+"</tbody>";
@@ -567,9 +572,9 @@ function renderBilan(){
   const ms=months();if(!bMonth||!ms.includes(bMonth))bMonth=ms.includes(curM)?curM:ms[0];
   const rows=ms.map(k=>{const act=students.filter(s=>activeIn(s,k));const exp=act.reduce((a,s)=>a+s.fee,0),got=students.reduce((a,s)=>a+amt(s,k),0);return{k,exp,got}});
   $("bars").innerHTML=rows.map(r=>{const p=r.exp?Math.min(100,r.got/r.exp*100):0;
-    return `<button class="bar ${r.k===bMonth?"sel":""}" data-bm="${r.k}" aria-label="${esc(mLabel(r.k)+" : "+fmt(r.got)+" sur "+fmt(r.exp)+" F")}"><span class="tr"><span class="fl ${p<100&&dueDate(r.k)<=today?"lo":""}" style="height:${p.toFixed(1)}%"></span></span><span>${esc(MC[Number(r.k.slice(5))-1])}</span></button>`}).join("");
+    return `<button class="bar ${r.k===bMonth?"sel":""}" data-bm="${r.k}" aria-label="${esc(pLabel(r.k)+" : "+fmt(r.got)+" sur "+fmt(r.exp)+" F")}"><span class="tr"><span class="fl ${p<100&&dueDate(r.k)<=today?"lo":""}" style="height:${p.toFixed(1)}%"></span></span><span>${esc(MC[Number(pK(r.k).slice(5))-1])}</span></button>`}).join("");
   const r=rows.find(x=>x.k===bMonth);
-  $("bTitle").textContent="Détail de "+mLabel(bMonth);
+  $("bTitle").textContent="Mensualité de "+pLabel(bMonth)+" (payée le "+dLabel(dueDate(bMonth))+")";
   const act=students.filter(s=>activeIn(s,bMonth)),nFull=act.filter(s=>isFull(s,bMonth)).length;
   $("bTot").innerHTML=`<div><div class="fig">${fmt(r.exp)} F</div><small>attendu</small></div><div><div class="fig" style="color:var(--mintInk)">${fmt(r.got)} F</div><small>encaissé</small></div><div><div class="fig red">${fmt(Math.max(0,r.exp-r.got))} F</div><small>reste à encaisser</small></div><div><div class="fig">${nFull} / ${act.length}</div><small>élèves à jour</small></div>`;
   const gs=[...new Set(students.map(s=>s.group||"Sans groupe"))];
@@ -586,7 +591,7 @@ function renderList(){
   const cur=$("fGroup").value;
   $("fGroup").innerHTML=`<option value="">Tous les groupes</option>`+gs.map(g=>`<option ${g===cur?"selected":""}>${esc(g)}</option>`).join("");
   $("list").innerHTML=students.length?`<thead><tr><th>Élève</th><th>Groupe</th><th class="num">Mensualité</th><th>Début</th><th>WhatsApp</th><th>Messages</th><th></th></tr></thead><tbody>`+
-   students.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.group)}</td><td class="num">${fmt(s.fee)} F</td><td>${esc(mLabel(s.start||cfg.start))}</td><td>${phoneOf(s.phone)?"+"+esc(phoneOf(s.phone)):'<b style="color:var(--coral)">manquant</b>'}</td>
+   students.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.group)}</td><td class="num">${fmt(s.fee)} F</td><td>${esc(pLabel(s.start||cfg.start))}</td><td>${phoneOf(s.phone)?"+"+esc(phoneOf(s.phone)):'<b style="color:var(--coral)">manquant</b>'}</td>
    <td>${s.dest==="both"?"Élève + parent"+esc(parOf(s))+(phoneOf(s.parentTel)?" +"+esc(phoneOf(s.parentTel)):""):s.dest==="parent"?"Parent"+(s.parent?" ("+esc(s.parent)+")":"")+(phoneOf(s.parentTel)?" +"+esc(phoneOf(s.parentTel)):""):"Élève"} · ${s.lang==="bm"?"bambara":"français"}</td>
    <td><div class="row"><button class="wa sm" data-msg="${esc(s.id)}" aria-label="Écrire à ${esc(s.name)} sur WhatsApp">${WA}WhatsApp</button><button class="ghost" data-edit="${esc(s.id)}">Modifier</button><button class="danger" data-del="${esc(s.id)}">Supprimer</button></div></td></tr>`).join("")+"</tbody>":"";
 }
@@ -598,7 +603,7 @@ function openBox(html){$("box").innerHTML=`<button class="ghost x" data-close>Fe
 function closeBox(){$("ov").classList.add("hide");$("box").innerHTML="";seq=null}
 function payBox(id,k,receipt){
   const s=students.find(x=>x.id===id);if(!s)return;const a=amt(s,k),rest=Math.max(0,s.fee-a),list=s.pays[k]||[];
-  openBox(`<h2>${esc(s.name)}</h2><div class="hand">${esc(mLabel(k))} — mensualité ${fmt(s.fee)} F</div>
+  openBox(`<h2>${esc(s.name)}</h2><div class="hand">${esc(pLabel(k))} : cours ${esc(pRange(k))}, à payer le ${esc(dLabel(dueDate(k)))} — ${fmt(s.fee)} F</div>
    <div class="plist">${list.length?list.map((p,i)=>`<div><span><b>${fmt(p.a)} F</b> <span class="meta">${esc([dFr(p.d),p.m].filter(Boolean).join(" · "))}</span></span><span class="row"><a class="btn ghost" style="min-height:38px" href="${esc(waHref(s,fill(s,"recu",{k,a:p.a,d:p.d,m:p.m}),payTel(s))||"#")}" target="_blank" rel="noopener" ${phoneOf(s.phone)?"":"hidden"} data-send="${esc(s.id)}" data-kind="recu">Reçu${hasPar(s)?" élève":""}</a>${hasPar(s)?`<a class="btn ghost" style="min-height:38px" href="${esc(waHref(s,fill(s,"recu",{k,a:p.a,d:p.d,m:p.m,dest:"parent"}),s.parentTel))}" target="_blank" rel="noopener" data-send="${esc(s.id)}" data-kind="recu">Reçu parent</a>`:""}<button class="danger" style="min-height:38px" data-delpay="${i}">Retirer</button></span></div>`).join(""):'<div class="meta">Aucun paiement noté pour ce mois.</div>'}</div>
    <p style="margin:0 0 10px"><b>${rest?"Reste à payer : "+fmt(rest)+" F":"Mois entièrement payé ✓"}</b></p>
    ${rest?`<form id="pForm" class="form" style="margin:0"><label>Montant (FCFA)<input id="pA" type="number" min="1" step="1" value="${rest}" inputmode="numeric" required></label>
@@ -762,9 +767,9 @@ function warn(t){$("banner").textContent=t;$("banner").classList.remove("hide")}
 /* ---------- formulaires ---------- */
 function fillCfg(){$("cName").value=cfg.name||"";$("cProf").value=cfg.prof||"";$("cProfTel").value=cfg.profTel||"";$("cSign").checked=cfg.sign!==false;$("cStart").value=cfg.start;$("cDay").value=cfg.day;$("cBefore").value=cfg.before;$("cCc").value=cfg.cc;$("cModes").value=cfg.modes.join(", ");fillTpl()}
 function fillTpl(){const t=tplOf($("tLang").value,$("tDest").value);$("tSoon").value=t.soon;$("tLate").value=t.late;$("tRecu").value=t.recu}
-function resetForm(){$("sForm").reset();$("sId").value="";$("sStart").value=cfg.start;$("sSave").textContent="Ajouter l'élève";$("sCancel").classList.add("hide");$("sParentL").classList.add("hide");$("sParentTelL").classList.add("hide")}
+function resetForm(){$("sForm").reset();$("sId").value="";$("sStart").value=pK(addM(curM,1));$("sSave").textContent="Ajouter l'élève";$("sCancel").classList.add("hide");$("sParentL").classList.add("hide");$("sParentTelL").classList.add("hide")}
 function editStudent(s,focus){document.querySelector('[data-t="eleves"]').click();
-  $("sId").value=s.id;$("sName").value=s.name;$("sGroup").value=s.group||"";$("sFee").value=s.fee;$("sStart").value=s.start||cfg.start;$("sPhone").value=s.phone||"";
+  $("sId").value=s.id;$("sName").value=s.name;$("sGroup").value=s.group||"";$("sFee").value=s.fee;$("sStart").value=pK(s.start||cfg.start);$("sPhone").value=s.phone||"";
   $("sDest").value=s.dest;$("sParent").value=s.parent;$("sParentTel").value=s.parentTel||"";$("sLang").value=s.lang;$("sParentL").classList.toggle("hide",s.dest==="eleve");$("sParentTelL").classList.toggle("hide",s.dest==="eleve");
   $("sSave").textContent="Enregistrer";$("sCancel").classList.remove("hide");$("sForm").scrollIntoView({block:"start"});(focus==="phone"?$("sPhone"):$("sName")).focus()}
 
@@ -808,7 +813,7 @@ document.addEventListener("click",e=>{
 $("sCancel").addEventListener("click",resetForm);
 $("sForm").addEventListener("submit",e=>{e.preventDefault();
   const id=$("sId").value,old=students.find(x=>x.id===id)||{};
-  const s={...old,id:id||("e"+Date.now().toString(36)),name:$("sName").value.trim(),group:$("sGroup").value.trim(),fee:Number($("sFee").value)||0,start:$("sStart").value||cfg.start,phone:$("sPhone").value.trim(),dest:$("sDest").value,parent:$("sParent").value.trim(),parentTel:$("sParentTel").value.trim(),lang:$("sLang").value};
+  const s={...old,id:id||("e"+Date.now().toString(36)),name:$("sName").value.trim(),group:$("sGroup").value.trim(),fee:Number($("sFee").value)||0,start:$("sStart").value?addM($("sStart").value,1):cfg.start,phone:$("sPhone").value.trim(),dest:$("sDest").value,parent:$("sParent").value.trim(),parentTel:$("sParentTel").value.trim(),lang:$("sLang").value};
   if(!id)s.no=Math.max(0,...students.map(x=>x.no||0))+1;
   putStudent(s);$("sMsg").textContent=(id?"Modifié : ":"Ajouté : ")+s.name;resetForm();setTimeout(()=>$("sMsg").textContent="",3000)});
 $("cForm").addEventListener("submit",e=>{e.preventDefault();
@@ -826,8 +831,8 @@ function loadX(){return new Promise((res,rej)=>{if(window.XLSX)return res(window
 $("xlsBtn").addEventListener("click",async()=>{const msg=$("xlsMsg");
   try{
     msg.textContent="Préparation du fichier…";const X=await loadX(),ms=months();
-    const etat=[["N°","Élève","Groupe","Mensualité","Début","Téléphone",...ms.map(mLabel),"Total payé","Reste dû"],...students.map((s,i)=>{const st=stat(s);return[i+1,s.name,s.group||"",s.fee,mLabel(s.start||cfg.start),s.phone||"",...ms.map(k=>amt(s,k)||""),st.paidTot,Math.max(0,st.reste)]})];
-    const pays=[["Date","Élève","Groupe","Mois","Montant","Moyen"]];for(const s of students)for(const[k,l]of Object.entries(s.pays))for(const p of l)pays.push([dFr(p.d),s.name,s.group||"",mLabel(k),Number(p.a)||0,p.m||""]);
+    const etat=[["N°","Élève","Groupe","Mensualité","Premier mois de cours","Téléphone",...ms.map(k=>pLabel(k)+" (payé le "+dLabel(dueDate(k))+")"),"Total payé","Reste dû"],...students.map((s,i)=>{const st=stat(s);return[i+1,s.name,s.group||"",s.fee,pLabel(s.start||cfg.start),s.phone||"",...ms.map(k=>amt(s,k)||""),st.paidTot,Math.max(0,st.reste)]})];
+    const pays=[["Date","Élève","Groupe","Mois","Montant","Moyen"]];for(const s of students)for(const[k,l]of Object.entries(s.pays))for(const p of l)pays.push([dFr(p.d),s.name,s.group||"",pLabel(k),Number(p.a)||0,p.m||""]);
     const rel=[["Date","Élève","Type","Note"]];const T={late:"Relance retard",soon:"Rappel avant échéance",recu:"Reçu envoyé",promesse:"Promesse",message:"Message WhatsApp"};for(const s of students)for(const r of s.relances)rel.push([dFr(r.d),s.name,T[r.k]||r.k,r.note||""]);
     const wb=X.utils.book_new();
     const w1=X.utils.aoa_to_sheet(etat);w1["!cols"]=[{wch:4},{wch:22},{wch:10},{wch:11},{wch:14},{wch:16},...ms.map(()=>({wch:11})),{wch:11},{wch:11}];
