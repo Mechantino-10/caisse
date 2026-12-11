@@ -307,6 +307,7 @@ button:active,.btn:active{transform:scale(.97);transition:transform .08s}
 .profl{margin:-4px 0 12px;font-size:14px;font-weight:600;color:var(--mute)}.profl:empty{display:none}
 .chk{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;font-weight:500}
 .chk input{width:22px!important;height:22px;flex:none;margin:0;accent-color:#0a6fe8}
+.wa2{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body data-tab="relances">
 <div id="banner" class="banner hide"></div>
@@ -385,7 +386,7 @@ button:active,.btn:active{transform:scale(.97);transition:transform .08s}
     <label>Mensualité (FCFA)<input id="sFee" type="number" min="0" step="1" required inputmode="numeric"></label>
     <label>Début des cours<input id="sStart" type="month" required></label>
     <label>N° WhatsApp<input id="sPhone" type="tel" placeholder="ex. 76 12 34 56" inputmode="tel"></label>
-    <label>Les messages vont à<select id="sDest"><option value="eleve">l'élève</option><option value="parent">un parent</option></select></label>
+    <label>Les messages vont à<select id="sDest"><option value="eleve">l'élève</option><option value="parent">un parent</option><option value="both">l'élève et un parent</option></select></label>
     <label id="sParentL">Nom du parent<input id="sParent" autocomplete="off" placeholder="ex. M. Diarra"></label>
     <label id="sParentTelL">N° WhatsApp du parent<input id="sParentTel" type="tel" placeholder="ex. 79 06 51 25" inputmode="tel"></label>
     <label>Langue<select id="sLang"><option value="fr">Français</option><option value="bm">Bambara</option></select></label>
@@ -484,7 +485,7 @@ function stat(s){
   return{late,lateAmt,paidTot,reste,soon,prom};
 }
 function fill(s,kind,ex={}){
-  const st=stat(s),t=tplOf(s.lang,s.dest)[kind]||"";
+  const st=stat(s),t=tplOf(s.lang,ex.dest||(s.dest==="both"?"eleve":s.dest))[kind]||"";
   const k=ex.k||(kind==="late"?st.late[0]:st.soon?st.soon.k:curM);
   const map={nom:s.name,parent:s.parent||(s.lang==="fr"?"cher parent":""),mois:mLabel(k),nb:st.late.length,depuis:mLabel(st.late[0]||k),
     montant:fmt(kind==="late"?st.lateAmt:ex.a??s.fee),mensualite:fmt(s.fee),echeance:dLabel(dueDate(k)),date:dFr(ex.d||todayKey),mode:ex.m||"",reste:fmt(Math.max(0,s.fee-amt(s,k))),prof:cfg.prof||"",telprof:telFr(cfg.profTel)};
@@ -494,10 +495,12 @@ const telFr=t=>{const d=String(t||"").replace(/\D/g,"").replace(/^223(?=\d{8}$)/
 const signTxt=()=>cfg.prof&&cfg.sign!==false?`Prof. ${cfg.prof}${cfg.profTel?" · "+telFr(cfg.profTel):""}`:"";
 const signed=msg=>{const g=signTxt();return g&&!msg.includes(g)?msg+"\n\n"+g:msg};
 const payTel=s=>s.dest==="parent"&&phoneOf(s.parentTel)?s.parentTel:s.phone;
+const hasPar=s=>s.dest==="both"&&phoneOf(s.parentTel);
+const parOf=s=>{const n=String(s.parent||"").trim();return n?" ("+n+")":""};
 const PAYK={soon:1,late:1,recu:1};
 const waHref=(s,msg,tel)=>{const p=phoneOf(tel??s.phone);return p?`https://wa.me/${p}?text=${encodeURIComponent(signed(msg))}`:""};
 const WA=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.5-.3z"/></svg>`;
-const waBtn=(s,msg,kind,label)=>{const h=waHref(s,msg,PAYK[kind]?payTel(s):undefined);return h?`<a class="btn wa" href="${esc(h)}" target="_blank" rel="noopener" data-send="${esc(s.id)}" data-kind="${kind}">${WA}${esc(label||"Envoyer sur WhatsApp")}</a>`:`<button class="danger" data-edit="${esc(s.id)}" data-focus="phone">Ajouter le numéro</button>`};
+const waBtn=(s,msg,kind,label,tel)=>{const h=waHref(s,msg,tel??(PAYK[kind]?payTel(s):undefined));return h?`<a class="btn wa" href="${esc(h)}" target="_blank" rel="noopener" data-send="${esc(s.id)}" data-kind="${kind}">${WA}${esc(label||"Envoyer sur WhatsApp")}</a>`:`<button class="danger" data-edit="${esc(s.id)}" data-focus="phone">Ajouter le numéro</button>`};
 const relToday=s=>s.relances.some(r=>r.d===todayKey&&(r.k==="late"||r.k==="soon"));
 
 /* ---------- affichage ---------- */
@@ -524,10 +527,10 @@ function queueItems(){
 function lineHTML({s,st,kind},inSeq){
   const msg=fill(s,kind),done=relToday(s),last=s.relances.filter(r=>r.k==="late"||r.k==="soon").slice(-1)[0];
   const mark=kind==="late"?`<span class="mark late">${st.late.length} mois · ${fmt(st.lateAmt)} F</span>`:`<span class="mark soon">${st.soon.days===0?"échéance aujourd'hui":"échéance dans "+st.soon.days+" j"}</span>`;
-  const info=[s.group,s.dest==="parent"?"au parent"+(s.parent?" ("+s.parent+")":""):"",s.lang==="bm"?"en bambara":"",phoneOf(payTel(s))?"+"+phoneOf(payTel(s)):""].filter(Boolean).map(esc).join(" · ");
+  const info=[s.group,s.dest==="parent"?"au parent"+(s.parent?" ("+s.parent+")":""):s.dest==="both"?"élève + parent"+parOf(s):"",s.lang==="bm"?"en bambara":"",phoneOf(payTel(s))?"+"+phoneOf(payTel(s)):"",hasPar(s)?"parent +"+phoneOf(s.parentTel):""].filter(Boolean).map(esc).join(" · ");
   const extra=(st.prom==="broken"?` · <b style="color:var(--coral)">promesse du ${esc(dFr(s.promise.d))} non tenue</b>`:"")+(last?` · <span>relancé le ${esc(dFr(last.d))}</span>`:"")+(done?" ✓":"");
   return `<article class="ln ${kind==="soon"?"soon":""} ${done&&!inSeq?"done":""}"><div class="who"><span class="av">${esc(ini(s.name))}</span><div><h3>${esc(s.name)}${mark}</h3><div class="meta">${info}${extra}</div></div></div>
-    <div>${waBtn(s,msg,kind,"Envoyer")}</div><div class="msg">${esc(msg)}</div>
+    <div class="wa2">${hasPar(s)?waBtn(s,msg,kind,"Élève")+waBtn(s,fill(s,kind,{dest:"parent"}),kind,"Parent",s.parentTel):waBtn(s,msg,kind,"Envoyer")}</div><div class="msg">${esc(msg)}</div>
     ${inSeq?"":`<div class="acts"><button class="ghost" data-pay="${esc(s.id)}" data-k="${kind==="late"?st.late[0]:st.soon.k}">Paiement reçu</button>${kind==="late"?`<button class="ghost" data-prom="${esc(s.id)}">Il promet de payer…</button>`:""}</div>`}</article>`;
 }
 function renderQueue(){
@@ -583,7 +586,7 @@ function renderList(){
   $("fGroup").innerHTML=`<option value="">Tous les groupes</option>`+gs.map(g=>`<option ${g===cur?"selected":""}>${esc(g)}</option>`).join("");
   $("list").innerHTML=students.length?`<thead><tr><th>Élève</th><th>Groupe</th><th class="num">Mensualité</th><th>Début</th><th>WhatsApp</th><th>Messages</th><th></th></tr></thead><tbody>`+
    students.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.group)}</td><td class="num">${fmt(s.fee)} F</td><td>${esc(mLabel(s.start||cfg.start))}</td><td>${phoneOf(s.phone)?"+"+esc(phoneOf(s.phone)):'<b style="color:var(--coral)">manquant</b>'}</td>
-   <td>${s.dest==="parent"?"Parent"+(s.parent?" ("+esc(s.parent)+")":"")+(phoneOf(s.parentTel)?" +"+esc(phoneOf(s.parentTel)):""):"Élève"} · ${s.lang==="bm"?"bambara":"français"}</td>
+   <td>${s.dest==="both"?"Élève + parent"+esc(parOf(s))+(phoneOf(s.parentTel)?" +"+esc(phoneOf(s.parentTel)):""):s.dest==="parent"?"Parent"+(s.parent?" ("+esc(s.parent)+")":"")+(phoneOf(s.parentTel)?" +"+esc(phoneOf(s.parentTel)):""):"Élève"} · ${s.lang==="bm"?"bambara":"français"}</td>
    <td><div class="row"><button class="wa sm" data-msg="${esc(s.id)}" aria-label="Écrire à ${esc(s.name)} sur WhatsApp">${WA}WhatsApp</button><button class="ghost" data-edit="${esc(s.id)}">Modifier</button><button class="danger" data-del="${esc(s.id)}">Supprimer</button></div></td></tr>`).join("")+"</tbody>":"";
 }
 function render(){students.sort((a,b)=>(a.group||"").localeCompare(b.group||"")||(a.no||0)-(b.no||0)||a.name.localeCompare(b.name));
@@ -595,7 +598,7 @@ function closeBox(){$("ov").classList.add("hide");$("box").innerHTML="";seq=null
 function payBox(id,k,receipt){
   const s=students.find(x=>x.id===id);if(!s)return;const a=amt(s,k),rest=Math.max(0,s.fee-a),list=s.pays[k]||[];
   openBox(`<h2>${esc(s.name)}</h2><div class="hand">${esc(mLabel(k))} — mensualité ${fmt(s.fee)} F</div>
-   <div class="plist">${list.length?list.map((p,i)=>`<div><span><b>${fmt(p.a)} F</b> <span class="meta">${esc([dFr(p.d),p.m].filter(Boolean).join(" · "))}</span></span><span class="row"><a class="btn ghost" style="min-height:38px" href="${esc(waHref(s,fill(s,"recu",{k,a:p.a,d:p.d,m:p.m}),payTel(s))||"#")}" target="_blank" rel="noopener" ${phoneOf(s.phone)?"":"hidden"} data-send="${esc(s.id)}" data-kind="recu">Reçu</a><button class="danger" style="min-height:38px" data-delpay="${i}">Retirer</button></span></div>`).join(""):'<div class="meta">Aucun paiement noté pour ce mois.</div>'}</div>
+   <div class="plist">${list.length?list.map((p,i)=>`<div><span><b>${fmt(p.a)} F</b> <span class="meta">${esc([dFr(p.d),p.m].filter(Boolean).join(" · "))}</span></span><span class="row"><a class="btn ghost" style="min-height:38px" href="${esc(waHref(s,fill(s,"recu",{k,a:p.a,d:p.d,m:p.m}),payTel(s))||"#")}" target="_blank" rel="noopener" ${phoneOf(s.phone)?"":"hidden"} data-send="${esc(s.id)}" data-kind="recu">Reçu${hasPar(s)?" élève":""}</a>${hasPar(s)?`<a class="btn ghost" style="min-height:38px" href="${esc(waHref(s,fill(s,"recu",{k,a:p.a,d:p.d,m:p.m,dest:"parent"}),s.parentTel))}" target="_blank" rel="noopener" data-send="${esc(s.id)}" data-kind="recu">Reçu parent</a>`:""}<button class="danger" style="min-height:38px" data-delpay="${i}">Retirer</button></span></div>`).join(""):'<div class="meta">Aucun paiement noté pour ce mois.</div>'}</div>
    <p style="margin:0 0 10px"><b>${rest?"Reste à payer : "+fmt(rest)+" F":"Mois entièrement payé ✓"}</b></p>
    ${rest?`<form id="pForm" class="form" style="margin:0"><label>Montant (FCFA)<input id="pA" type="number" min="1" step="1" value="${rest}" inputmode="numeric" required></label>
    <label>Date<input id="pD" type="date" value="${todayKey}" required></label>
@@ -761,7 +764,7 @@ function fillTpl(){const t=tplOf($("tLang").value,$("tDest").value);$("tSoon").v
 function resetForm(){$("sForm").reset();$("sId").value="";$("sStart").value=cfg.start;$("sSave").textContent="Ajouter l'élève";$("sCancel").classList.add("hide");$("sParentL").classList.add("hide");$("sParentTelL").classList.add("hide")}
 function editStudent(s,focus){document.querySelector('[data-t="eleves"]').click();
   $("sId").value=s.id;$("sName").value=s.name;$("sGroup").value=s.group||"";$("sFee").value=s.fee;$("sStart").value=s.start||cfg.start;$("sPhone").value=s.phone||"";
-  $("sDest").value=s.dest;$("sParent").value=s.parent;$("sParentTel").value=s.parentTel||"";$("sLang").value=s.lang;$("sParentL").classList.toggle("hide",s.dest!=="parent");$("sParentTelL").classList.toggle("hide",s.dest!=="parent");
+  $("sDest").value=s.dest;$("sParent").value=s.parent;$("sParentTel").value=s.parentTel||"";$("sLang").value=s.lang;$("sParentL").classList.toggle("hide",s.dest==="eleve");$("sParentTelL").classList.toggle("hide",s.dest==="eleve");
   $("sSave").textContent="Enregistrer";$("sCancel").classList.remove("hide");$("sForm").scrollIntoView({block:"start"});(focus==="phone"?$("sPhone"):$("sName")).focus()}
 
 function showTab(t){document.querySelectorAll("nav.tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.t===t));
@@ -775,7 +778,7 @@ $("sendSched").addEventListener("click",()=>{const rec=hSel($("hGroup").value).f
   if(!rec.length){warn(cfg.sessions.length?"Aucun élève avec un numéro dans ce groupe.":"Ajoutez d'abord des cours.");return}
   startSeq(rec,s=>schedText(s),"Emploi du temps")});
 $("fGroup").addEventListener("change",renderQueue);$("fDone").addEventListener("change",renderQueue);
-$("sDest").addEventListener("change",()=>{const h=$("sDest").value!=="parent";$("sParentL").classList.toggle("hide",h);$("sParentTelL").classList.toggle("hide",h)});
+$("sDest").addEventListener("change",()=>{const h=$("sDest").value==="eleve";$("sParentL").classList.toggle("hide",h);$("sParentTelL").classList.toggle("hide",h)});
 $("tLang").addEventListener("change",fillTpl);$("tDest").addEventListener("change",fillTpl);
 $("seqBtn").addEventListener("click",()=>{const items=queueItems().filter(x=>phoneOf(payTel(x.s))&&!relToday(x.s));
   if(!items.length){warn("Tout le monde a déjà été relancé aujourd'hui.");return}seq={items,i:0};$("ov").classList.remove("hide");drawSeq();setTimeout(()=>$("box").querySelector(".wa")?.focus(),30)});
